@@ -10,46 +10,48 @@ PixelEngine: Roguelike gives you a visual room editor, turn-based dungeon combat
 
 1. [Quick Start](#quick-start)
 2. [Editor Layout & Controls](#editor-layout--controls)
-3. [Rooms, Spawns & Exit Triggers](#rooms-spawns--exit-triggers)
+3. [Rooms, Tiles, Spawns & Exit Triggers](#rooms-tiles-spawns--exit-triggers)
 4. [NPCs, Combat & AI](#npcs-combat--ai)
 5. [Items, Objects & Dialogue Trees](#items-objects--dialogue-trees)
 6. [Story Mode Cutscenes & Start Screen](#story-mode-cutscenes--start-screen)
 7. [Asset Libraries (Sprites & Audio)](#asset-libraries-sprites--audio)
-8. [Particle Effects & PixelParticle (`.ppfx`) Guide](#particle-effects--pixelparticle-ppfx-guide)
-9. [Game Settings, Global SFX & Custom EXE Icon](#game-settings-global-sfx--custom-exe-icon)
+8. [Particle Effects & PixelParticle (`.ppfx`)](#particle-effects--pixelparticle-ppfx)
+9. [Game Settings, Sound Effects & Custom EXE Icon](#game-settings-sound-effects--custom-exe-icon)
 10. [Validating Your Project](#validating-your-project)
 11. [Exporting a Standalone Windows Game](#exporting-a-standalone-windows-game)
 12. [Troubleshooting & FAQ](#troubleshooting--faq)
-13. [Third-Party Credits & Licenses](#third-party-credits--licenses)
+13. [Credits & Licenses](#credits--licenses)
 
 ---
 
 ## Quick Start
 
 1. **Launch `PixelEngine - Roguelike.exe`**.
-2. In the **Project Wizard**, create a new project folder or open an existing project under `projects/`.
+2. In the **Project Wizard**, create a new project folder or open an existing one.
 3. **Build your first room:**
-   - Use **Paint (`P`)** or **Fill (`F`)** with tiles from the **Tiles** palette tab to draw floors and walls.
-   - Open the **Core** tab to place or move your **Hero Spawn** (`spawn_start`) and add **Exit Triggers**.
-   - Place **Objects** (chests, locked doors, signs, pickups), **Items**, and **NPCs** from their palette tabs.
-4. **Playtest instantly:** Press **`F5`** (or click **Playtest**) to play right inside the editor. Press **`Esc`** to return to editing.
-5. **Validate your project:** Run **File → Validate Project...** to catch broken links, missing assets, or unreachable win conditions.
-6. **Export your game:** Choose **File → Build Windows EXE...** to package a standalone distributable folder under `dist/`.
+   - Use **Paint (`P`)** or **Fill (`F`)** with tiles from the **Tiles** tab to draw floors and walls.
+   - Place **Objects** (chests, locked doors, signs, pickups), **Items**, and **NPCs** from their palette tabs — or click **`+ Create New`** on any tab to make your own.
+   - Open the **Core** tab to place or move your **Spawn** point, configure your **Player Character**, place **Exit Triggers**, and set **Room Music**.
+4. **Playtest instantly:** Press **`F5`** (or click **Playtest**) to play right inside the editor. Press **`Esc`** to return.
+5. **Validate your project:** Run **File → Validate Project...** to catch broken links, missing assets, or missing win conditions.
+6. **Export your game:** Choose **File → Build Windows EXE...** to package a standalone distributable folder.
 
-> Tip: Use **Help → Documentation** inside the editor at any time to open the online copy of this guide, or **Help → About...** to view version and license credits.
+> Tip: Use **Help → Documentation** inside the editor to open this guide online, or **Help → About...** to view version and license credits.
 
 ---
 
 ## Editor Layout & Controls
 
-The editor window is divided into four areas:
+The editor window has four areas:
 
-- **Top Menu Bar & Room Controls:** `File`, `Edit`, `Room`, `Assets`, `View`, `Settings`, `Help`, room switcher dropdown with `<` / `>` arrows, and the **Playtest** button.
-- **Left Tool Strip:** Quick access to editing tools (Select, Paint, Fill, Erase, placement tools, and map square picker).
-- **Center Canvas:** Interactive room grid with zoom, pan, drag-to-move entities, and magenta `FX` target reticles when inspecting a specific-square particle effect.
-- **Right Dock (Palette / Inspector):** Top half is the tabbed entity palette (`Core`, `Tiles`, `Objects`, `Items`, `NPCs`); bottom half is the scrollable, context-sensitive **Inspector** for the currently selected entity, room, item, cutscene, or player config. Drag the splitter bar between them to resize.
+- **Top Menu Bar & Room Controls:** `File`, `Edit`, `Room`, `Assets`, `View`, `Settings`, `Help`, the room/cutscene switcher dropdown with `<` / `>` arrows, and the **Playtest** button.
+- **Left Tool Strip:** Quick buttons for **Select**, **Paint**, **Fill**, **Erase**, placement tools, and the particle square picker.
+- **Center Canvas:** Interactive room grid with zoom, pan, horizontal/vertical scrollbars for large rooms, drag-to-move entities, and magenta **`FX`** target reticles when inspecting a specific-square particle effect.
+- **Right Dock (Palette & Inspector):**
+  - **Top (Palette):** Five tabs — **`Tiles`**, **`Objects`**, **`Items`**, **`NPCs`**, and **`Core`**. Click **`+ Create New Tile / Object / Item / NPC`** to open the creator dialog for that tab.
+  - **Bottom (Inspector):** Context-sensitive, scrollable settings panel for the selected tile, entity, item, room, spawn, music marker, exit, cutscene, or player character. Drag the splitter bar between the Palette and Inspector to resize.
 
-### Editor Keyboard Shortcuts
+### Editor Shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -59,11 +61,12 @@ The editor window is divided into four areas:
 | `E` | **Erase** tiles and entities |
 | `G` | Toggle tile **Grid** |
 | `[` / `]` | Switch to previous / next room or cutscene |
-| `Delete` | Erase the currently selected map entity (`spawn_start` is protected) |
+| `Delete` | Erase the currently selected map entity (the starting spawn is protected) |
 | `Ctrl + Z` / `Ctrl + Y` | Undo / Redo room edits |
 | `Ctrl + S` | Save project |
 | `Ctrl + =` / `Ctrl + -` / `Ctrl + 0` | Zoom In / Zoom Out / Reset Zoom (`100%`) |
 | `Middle Mouse` or `Space + Drag` | Pan across large rooms |
+| `Esc` | Cancel **Pick Particle Square** mode (or close the active dialog) |
 | `F5` | Toggle **Playtest** mode |
 
 ### Gameplay Controls (Playtest & Exported Games)
@@ -71,33 +74,60 @@ The editor window is divided into four areas:
 | Key | Action |
 |---|---|
 | `Arrow Keys` / `WASD` | Move, bump-attack enemies, bump-talk to NPCs, or unlock doors |
-| `Space` / `E` | Interact with facing NPC/object or attack facing enemy |
+| `Space` / `E` | Interact with facing NPC or object, or attack facing enemy |
 | `I` | Open / close **Inventory** (`Enter` / `E` / `Space` to equip or use items) |
 | `.` (Period) | Wait one turn |
-| `F11` / `Alt + Enter` | Toggle fullscreen (clean integer / letterboxed scaling) |
+| `F11` / `Alt + Enter` | Toggle fullscreen (clean letterboxed scaling) |
 | `Esc` | Close active overlay or exit playtest / game |
+
+On **Victory** and **Game Over** screens:
+- Use **`Arrow Keys` / `Tab`** and **`Enter`** (or click) to choose **START OVER** or **EXIT**.
+- When checkpoints are enabled and a checkpoint exists, press **`C`** (or click **`[C] LOAD CHECKPOINT`**) to resume from your checkpoint.
 
 ---
 
-## Rooms, Spawns & Exit Triggers
+## Rooms, Tiles, Spawns & Exit Triggers
 
-- **Creating & Cloning Rooms:** Use **Room → New Room** (with optional **Copy Existing Room** template) or **Room → Duplicate Current Room** to reuse layouts, walls, and decorations quickly.
-- **Room Settings (`Room → Room Settings...`):** Rename rooms, resize grid dimensions, set default floor tile, and manage room audio.
-- **Spawns:** Every room can define one or more named spawn points (for example `spawn_start` in your starting room). Use **Set Spawn** / **Move Spawn** from the **Core** tab to reposition where the player enters.
-- **Invisible Exit Triggers (`Core` tab):**
-  - Exits are invisible during gameplay and can be placed on any walkable floor tile, doorway, or locked door (once unlocked).
-  - Configure an exit to transfer the player to another **Room + Spawn Point**, launch a **Cutscene**, require an **Item** or **Flag**, trigger **Victory** directly, or play a **Particle Effect** on step/arrival.
-- **Canvas Alignment & Grid:** Toggle **View → Show Grid (`G`)** and choose **View → Align Canvas: Left / Right** to match your preferred workspace layout.
+### Creating, Cloning & Managing Rooms
+- **Room → New Room:** Create a blank room, or choose **Copy Existing Room** from the dropdown to start from an existing layout.
+- **Room → Duplicate Current Room:** Quickly clone the room you are currently editing.
+- **Room → Room Settings...:** Rename the room, resize its width and height, or **Delete Room** (click again to confirm).
+- **Room → Inspect Room:** Open the current room's settings in the Inspector.
+- **View Menu:** Toggle **Show Grid (`G`)**, zoom controls, and **Align Canvas: Left / Right**.
+
+### Tiles
+- Select any tile in the **Tiles** tab to edit its sprite, toggle **Walkable: YES / NO**, set it as the current room's default floor (**Set as Room Floor**) or default perimeter wall (**Set as Room Wall**), or **Delete Tile**.
+- Click **`+ Create New Tile`** to add as many custom floor, wall, and decoration tiles as you want — you can paint any mix of them inside any room.
+- **Palette Badges (`Tiles` Tab):**
+  - **`F` (green):** The **current room's default floor** — used automatically for unpainted interior tiles and when erasing tiles back to default.
+  - **`W` (amber):** The **current room's default perimeter wall** — drawn along the room's outer border (optional; can be set to None in **Room Settings...**).
+  - **Red dot (top-right):** Marks a solid (non-walkable) tile.
+- Default **`F`** and **`W`** assignments are **per room**, not per project, so every room can use its own floor and wall theme.
+
+### Spawns & Room Music (`Core` Tab)
+- **Spawns:** Place named spawn points where the player starts or arrives from another room. Drag to reposition or use **Move Spawn**. Non-starting spawns can be deleted from the Inspector (**`- Delete Spawn`**).
+- **Room Music:** Place or select the **Music** marker from the **Core** tab to assign a background track from your Sound Library, toggle **`Loop Audio`**, and set **Volume (`1–99`)**.
+
+### Invisible Exit Triggers (`Core` Tab)
+- Exit triggers are **invisible during gameplay** and can be placed on any walkable floor tile, doorway, or locked door (which becomes walkable once unlocked).
+- Configure an exit to:
+  - Transfer the player to another **Room + Spawn Point**
+  - Launch a **Cutscene**
+  - Require an **Item** or **Flag** to pass
+  - Trigger **Victory** directly
+  - Play a **Particle Effect** on step/arrival
 
 ---
 
 ## NPCs, Combat & AI
 
+Click **`+ Create New NPC`** on the **NPCs** tab to add characters, then customize them in the Inspector (or **Delete NPC**).
+
 ### Friendly NPCs
-- Configure multi-line **Dialogue Trees** with **Yes/No** branches.
-- Attach optional **Give Item** rewards directly to dialogue responses (with a **Once Only** toggle so players cannot claim the reward repeatedly).
+- Build multi-line **Dialogue Trees** with **Yes/No** branches.
+- Attach optional **Give Item** rewards per dialogue response (with a **Once Only** toggle so players can't claim the reward repeatedly).
 - Use **Quest Turn-In** presets to accept goal items and grant rewards or trigger victory.
-- Attach **Cutscene** triggers and **Particle Triggers** (`on_interact`).
+- Attach **Cutscene** triggers and **Particle Triggers** (`On Interact / Talk`).
 
 ### Hostile NPCs
 - **Stats:** Set **Max HP** and starting **HP** independently (`±1`), plus **ATK** and **DEF**.
@@ -106,18 +136,19 @@ The editor window is divided into four areas:
   - `Chase on Sight` — pursues the player as soon as they enter **Sight Range**.
   - `Chase if Attacked` — stays idle or patrolling until hit by the player.
   - `Never Chase` — holds position or continues its patrol without pursuing.
-- **Sight Range:** Controls detection distance independently from **Patrol Range**.
-- **Weighted Loot Drops:** Configure primary and extra item drop slots with percentage chances up to `100%`.
-- **Directional Sprites:** Both the Hero and NPCs support 1-, 2-, or 4-directional sprite setups.
+- **Sight Range:** Detection distance configured separately from **Patrol Range**.
+- **Weighted Loot Drops:** Primary and extra item drop slots with percentage chances up to `100%`.
+- **Directional Sprites:** Both the Hero and NPCs support 1-, 2-, or 4-directional sprites.
 
-### Movement & Checkpoints
-Under the **Settings** menu you can toggle:
-- **Interpolate Movement:** Smooth slide transitions between tiles vs. instant snap movement.
-- **Enable Checkpoints:** Snapshot-based run checkpoint behavior.
+### Movement & Checkpoints (`Settings` Menu)
+- **Interpolate Movement:** Toggle smooth slide movement between tiles vs. instant snap movement.
+- **Enable Checkpoints:** Toggle checkpoint snapshots so players can choose **`[C] LOAD CHECKPOINT`** after dying.
 
 ---
 
 ## Items, Objects & Dialogue Trees
+
+Click **`+ Create New Item`** or **`+ Create New Object`** on their palette tabs to add entries, and customize or delete them in the Inspector.
 
 ### Item Types
 - **`Weapon`:** Equippable slot granting `+ATK`. Supports weapon attack and/or pickup particle effects.
@@ -125,257 +156,177 @@ Under the **Settings** menu you can toggle:
 - **`Consumable`:** Single-use item (e.g., healing potion). Supports use and/or pickup particle effects.
 - **`Key`:** Unlocks matching locked doors, chests, or exits.
 - **`Goal`:** Supports three modes:
-  - `Victory (win on pickup)` — ends the run immediately when picked up.
-  - `Escape via Exit` — paired with a locked victory exit.
+  - `Victory (win on pickup)` — wins immediately when picked up.
+  - `Escape via Exit` — paired with an exit's required item / victory setting.
   - `Quest Turn-In` — paired with a friendly NPC or turn-in object.
 
+Items can also launch a **Cutscene** (`On Pickup`, `On Use`, or `Pickup & Use`, with optional **Return to Same Room**) and play a **Particle Effect**.
+
 ### Placed Objects
-Built-in inspector presets make common roguelike interactions quick to wire:
+Built-in Inspector presets make common interactions quick to configure:
 - **Chest Loot:** Optional key requirement and open-chest sprite swap.
-- **Sign Dialogue:** Short readable message on interact.
+- **Sign Dialogue:** Readable message when interacted with.
 - **Pickups:** World items placed directly on the map.
 - **Locked Gates / Doors:** Block movement until unlocked with the required key (can also hold an exit trigger underneath).
 - **Quest Turn-Ins:** Complete objectives and advance story flags.
-- **Cutscene & Particle Triggers:** Fire Story Mode cutscenes or `.ppfx` bursts on interact or step.
+- **Cutscene & Particle Triggers:** Fire cutscenes or particle bursts on **`ON INTERACT`** or **`ON STEP`**.
 
 ---
 
 ## Story Mode Cutscenes & Start Screen
 
-- **Start Screen (`Settings → Start Screen...`):** Toggle an optional title screen with custom artwork (`.png`, `.jpg`, `.bmp`), looping music, and an optional intro cutscene before gameplay begins.
+- **Start Screen (`Settings → Start Screen...`):** Enable an optional title screen with custom artwork (`.png`, `.jpg`, `.jpeg`, `.bmp`), looping background music, and an optional intro cutscene before gameplay begins. When enabled, it also appears in the top room switcher dropdown so you can preview it anytime.
 - **Cutscenes (`Room → New Cutscene (Story Mode)`):**
-  - Assign custom illustration artwork (`.png`, `.jpg`, `.jpeg`, `.bmp` — copied into your project's `cutscenes/` folder automatically), story narration text, and looping audio.
-  - Choose post-cutscene routing: **Return to Same Room**, **Room + Spawn**, **Next Cutscene**, or **Victory**.
-  - Chain multiple cutscenes together safely; the runtime prevents accidental infinite loops.
+  - Pick custom artwork (`.png`, `.jpg`, `.jpeg`, `.bmp`), write narration text, and assign looping music.
+  - Choose what happens after the cutscene finishes: **Return to Same Room**, go to a **Room + Spawn**, chain to a **Next Cutscene**, or trigger **Victory**.
+  - Chained cutscenes automatically guard against infinite loops.
 
 ---
 
 ## Asset Libraries (Sprites & Audio)
 
-### Sprite Library & Sprite Sheet Slicer
-- Open **Assets → Sprite Library...** to browse, import, preview, rename, select, or delete project sprites (stored in `assets/`).
-- Supported single-image formats: **`.png`**, **`.psif`** (PixelSprite), **`.jpg` / `.jpeg`**, and **`.bmp`**.
-- Open **Assets → Import Sprite Sheet...** to slice multi-frame sheets into individual grid tiles/sprites.
+### Sprite Library (`Assets → Sprite Library...`)
+- Browse all project sprites with **`< Prev` / `Next >`** pagination and a live preview sidebar.
+- **`+ Import Sprite`:** Import individual **`.png`**, **`.psif`** (PixelSprite), **`.jpg` / `.jpeg`**, or **`.bmp`** files.
+- **`+ Import Sheet`:** Open the **Sprite Sheet Slicer** directly.
+- **Edit & Organize Selected Sprite:**
+  - **Rename** or **Clone Sprite**
+  - **Rot 90° CW** / **Rot 90° CCW**
+  - **Mirror H** / **Mirror V**
+  - **Delete Sprite** (protected — warns and blocks deletion if the sprite is still used by a tile, object, item, NPC, or player)
 
-### Sound Library
-- Open **Assets → Sound Library...** to import, preview, select, or delete **`.mp3`** and **`.wav`** audio files (stored in `sounds/`).
-- Assign music to rooms (with volume `1–99` and loop settings), cutscenes, and the start screen.
-- Assign global sound effects in **Settings → Game Settings...** (see below).
+### Sprite Sheet Slicer (`Assets → Import Sprite Sheet...`)
+- Load a sprite sheet image and slice it in either mode:
+  - **Square Size Presets:** **`16×16`**, **`32×32`**, or **`48×48`** pixels.
+  - **Custom Grid Mode:** Adjust rows (**`R-` / `R+`**) and columns (**`C-` / `C+`**) to slice uneven or large sheets evenly.
+
+### Sound Library (`Assets → Sound Library...`)
+- Import **`.mp3`** and **`.wav`** files for music and sound effects.
+- **Preview** tracks directly inside the library.
+- **Delete** unused tracks (protected — blocks deletion while a sound is still referenced by a room, cutscene, start screen, or global SFX slot).
 
 ---
 
-## Particle Effects & PixelParticle (`.ppfx`) Guide
+## Particle Effects & PixelParticle (`.ppfx`)
 
-PixelEngine: Roguelike natively supports **PixelParticle (`.ppfx`)** animated particle bundles for combat hits, magic spells, traps, pickups, doors, dialogue, and room transitions.
+PixelEngine: Roguelike supports **PixelParticle (`.ppfx`)** animated bursts for attacks, spells, damage hits, pickups, chests, doors, NPC conversations, and room transitions.
 
-- **Create free `.ppfx` effects with PixelParticle:** https://pixel-sprite-editor.itch.io/pixel-particle
-  *(You can also click the **`i`** info badge in the top-right of the Particle Library to open this link directly.)*
-- **Prepacked built-in effect:** Every project and exported game includes **`arcane_burst.ppfx`** out of the box so you can test and use particle bursts immediately.
+- **Get PixelParticle free:** https://pixel-sprite-editor.itch.io/pixel-particle
+  *(You can also click the **`i`** info badge in the top-right corner of the Particle Library to open this page.)*
+- **Ready out of the box:** Every project and exported game includes the built-in **`arcane_burst.ppfx`** effect automatically.
 
 ### Using the Particle Library (`Assets → Particle Library...`)
-
-1. Open **Assets → Particle Library...** from the top menu bar (or click any particle picker button inside the Inspector).
-2. Browse the left list pane:
+1. Browse the list on the left:
    - **`[Built-in]`** effects are bundled automatically with the engine and exported games.
-   - **`[Project]`** effects live inside your project's `particles/` folder and are bundled when you build your game.
-3. Select an effect to view its **live animated preview** on the right, rendered centered over a subtle `32×32` reference tile square.
-   - Click **Replay** (or click directly on the preview stage) to restart the burst.
-   - The footer displays **Frames**, **frame duration (`ms`)**, **total duration (`s`)**, **Cell size**, **Blend mode**, and **Source**.
+   - **`[Project]`** effects are the custom `.ppfx` files you import into your project.
+2. Select an effect to watch its **live animated preview** centered over a `32×32` reference tile square.
+   - Click **Replay** (or click the preview box) to restart it.
+   - The preview footer shows frame count, speed, total duration, cell size, blend mode, and source.
 
-### Importing a Custom `.ppfx` File
-
-1. In the **Particle Library**, click **`+ Import .ppfx`**.
-2. Click **Browse...** and choose a `.ppfx` file (or paste the path directly into **File Path (.ppfx)**).
-3. *(Optional)* Enter a custom **Effect Name**. It is automatically slugified into a safe filename (e.g., `Frost Nova` → `frost_nova.ppfx`).
+### Importing a `.ppfx` Effect
+1. Click **`+ Import .ppfx`** in the **Particle Library**.
+2. Click **Browse...** and choose your `.ppfx` file (or paste the path directly).
+3. *(Optional)* Enter a custom **Effect Name**.
 4. Click **Import**.
 
-During import, the editor validates the archive and copies it into `<project>/particles/<name>.ppfx`. If an import fails, an error message explains the exact issue (missing `manifest.json`, bad grid dimensions, missing spritesheet PNG, or spritesheet smaller than `columns × frameWidth` by `rows × frameHeight`).
+The editor validates the file automatically before adding it to your project. If a file isn't valid, an error message tells you what's wrong.
 
-> **Note:** Built-in filenames (such as `arcane_burst.ppfx`) cannot be overwritten on import. Enter a different **Effect Name** if you want to import a copy under a new name.
+> Built-in names like `arcane_burst.ppfx` cannot be overwritten. Enter a different **Effect Name** if you want to import another copy under a new name.
 
 ### Deleting Particle Effects
+- **`[Built-in]`** effects cannot be deleted.
+- **`[Project]`** effects cannot be deleted while still assigned anywhere in your project. The status bar tells you what still uses it — clear those slots first (with the small **`x`** button next to the picker, or **Clear** inside picker mode), then delete again.
 
-- **`[Built-in]`** effects are protected and cannot be deleted.
-- **`[Project]`** effects cannot be deleted while referenced anywhere in your project (items, weapons, NPCs, objects, exits, or player combat settings). The status bar tells you where it is still in use.
-- Clear those references first (using the **`x`** clear button next to any particle picker or **Clear** inside picker mode), then delete the effect cleanly from disk.
-
-### Where You Can Attach Particle Effects
-
-You can attach any `.ppfx` effect in the **Inspector** across six places:
+### Where to Attach Particle Effects
 
 | Where to Configure | Inspector Section | Trigger Options |
 |---|---|---|
-| **Weapons (`ItemDef`, type `weapon`)** | `--- PARTICLE EFFECT ---` | `On Weapon Attack`, `On Pickup`, or `Attack & Pickup` |
-| **Other Items (`consumable`, `armor`, `key`, `goal`)** | `--- PARTICLE EFFECT ---` | `On Item Use`, `On Pickup`, or `Pickup & Use` |
-| **Player Combat** (**Core → Player Character**) | `--- COMBAT PARTICLES ---` | `Unarmed / Default Attack` and `When Player Damaged` |
-| **Any NPC (Friendly or Hostile)** | `--- PARTICLE EFFECTS ---` | When damaged (`damaged_particle`) |
-| **Friendly NPCs** | `--- PARTICLE TRIGGER ---` | On interact / talk (`on_interact`) |
-| **Placed Objects** | `--- PARTICLE TRIGGER ---` | `on_interact` or `on_step` |
+| **Weapons** | `--- PARTICLE EFFECT ---` | `On Weapon Attack`, `On Pickup`, or `Attack & Pickup` |
+| **Other Items** | `--- PARTICLE EFFECT ---` | `On Item Use`, `On Pickup`, or `Pickup & Use` |
+| **Player Character** (`Core` tab) | `--- COMBAT PARTICLES ---` | `Unarmed / Default Attack` and `When Player Damaged` |
+| **Any NPC** (Friendly or Hostile) | `--- PARTICLE EFFECTS ---` | When damaged |
+| **Friendly NPCs** | `--- PARTICLE TRIGGER ---` | `On Interact / Talk` |
+| **Placed Objects** | `--- PARTICLE TRIGGER ---` | `ON INTERACT` or `ON STEP` |
 | **Exit Triggers** | `--- PARTICLE EFFECT ---` | `Particle on Step/Arrival` |
 
-To remove a particle from a slot, click the small **`x`** button next to its picker button, or open the picker and click **Clear**.
+### Choosing Where the Effect Plays (`Square:`)
+- **Event / Target / Struck / Exit Tile** *(slot default)*: Plays on the tile of the entity, enemy hit, exit, or arrival.
+- **Player Tile:** Plays on the player's current tile.
+- **Tile Ahead of Player:** Plays on the tile the player is facing.
+- **Specific Square `(X, Y)`:** Plays on any fixed tile in the room.
+  - Click **`Click Map to Pick Square`**, then click any tile on the canvas (press **`Esc`** to cancel).
+  - A magenta **`FX`** reticle appears on the map whenever that entity or setting is selected, so you can see exactly where it will fire.
 
-### Target Square Modes
-
-Every particle trigger lets you choose **where** the burst spawns via the **`Square:`** dropdown:
-
-- **Event / Target / Struck / Exit Tile** *(default varies by slot)*: anchors the burst to the entity, enemy hit, exit, or arrival tile.
-- **Player Tile:** anchors the burst to the player's current position.
-- **Tile Ahead of Player:** anchors the burst to the tile the player is currently facing (great for directional weapon slashes or spells).
-- **Specific Square `(X, Y)`:** anchors the burst to any fixed room tile coordinate.
-  - When **`Specific Square (X, Y)`** is selected, click **`Click Map to Pick Square`** and click any tile on the room canvas.
-  - While inspecting an entity or config with coordinate-targeted particles, the canvas draws a magenta **`FX`** target reticle on that tile so you can verify placement at a glance.
-
-### How Particles Render in Gameplay
-
-- Particle bursts play in **real time** (wall-clock animation independent of turn pauses) right after you trigger them.
-- Each frame aligns its per-frame pivot offset to the center of the target tile, allowing tall or offset effects (such as pillars, explosions, or floating wisps) to sit accurately above or around the tile.
-- Particles render **above characters/actors and below floating damage text**, so combat numbers remain readable.
-- Switching between `alpha_blend` and additive blending is handled automatically from the `.ppfx` manifest.
-
-### `.ppfx` Archive Format Reference
-
-A `.ppfx` file is a standard **ZIP archive** with a `.ppfx` extension containing:
-
-1. **`manifest.json`** — UTF-8 JSON metadata describing the animation grid, timing, pivot offsets, and blend mode.
-2. **A spritesheet PNG** — referenced by `sheet` (defaults to `sheet.png`).
-
-#### Required `manifest.json` Fields
-
-| Field | Type | Description |
-|---|---|---|
-| `format` | string | Must be `"ppfx"`. |
-| `rows` | integer | Number of grid rows in the spritesheet (`>= 1`). |
-| `columns` | integer | Number of grid columns in the spritesheet (`>= 1`). |
-| `frameWidth` | integer | Width of each frame cell in pixels (`>= 1`). |
-| `frameHeight` | integer | Height of each frame cell in pixels (`>= 1`). |
-| `frameCount` | integer | Total frames to play (`1 <= frameCount <= rows * columns`). |
-| `frameDurationMs` | integer | Milliseconds per frame (`>= 1`). |
-
-#### Optional `manifest.json` Fields
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | string | `"sheet.png"` | Filename of the PNG spritesheet inside the ZIP archive. |
-| `blendMode` | string | `"alpha_blend"` | Any value containing `"additive"` (case-insensitive) uses additive RGBA blending; otherwise standard alpha blending is used. |
-| `pivotOffsets` | array | `[]` | List of `{ "x": number, "y": number }` objects (one per frame). Offsets are in pixels from each cell's center to the effect's origin (`+x` right, `+y` down). |
-| `effects` | array | `[]` | Optional effect metadata list (the first item's `name` is read if present). |
-
-#### Spritesheet Layout Rules
-
-- Frames are read **left-to-right, top-to-bottom** (`row = index // columns`, `column = index % columns`).
-- The PNG dimensions must be **at least** `columns * frameWidth` pixels wide by `rows * frameHeight` pixels tall.
-- Transparency (RGBA alpha channel) is preserved automatically.
-
-#### Example `manifest.json` (excerpt from `arcane_burst.ppfx`)
-
-```json
-{
-  "format": "ppfx",
-  "version": 1,
-  "rows": 1,
-  "columns": 30,
-  "frameWidth": 129,
-  "frameHeight": 137,
-  "frameCount": 30,
-  "frameDurationMs": 40,
-  "pivotOffsets": [
-    { "x": 1.5, "y": -34.5 },
-    { "x": 3.5, "y": -28.5 }
-  ],
-  "pivotOffsetsNote": "pixels from each cell's center to the effect's origin, x right, y down",
-  "blendMode": "alpha_blend",
-  "sheet": "sheet.png"
-}
-```
+During gameplay, particles play in real time above characters and below floating damage numbers, with full transparency and automatic pivot alignment.
 
 ---
 
-## Game Settings, Global SFX & Custom EXE Icon
+## Game Settings, Sound Effects & Custom EXE Icon
 
-Open **Settings → Game Settings...** to configure project-wide options:
+Open **Settings → Game Settings...** to customize:
 
-- **Project Name & Window Title:** Sets the title bar and default output `.exe` filename.
-- **Victory Message:** Custom message shown when the player wins.
-- **Global Sound Effects (SFX):** Pick `.mp3` / `.wav` files from your Sound Library for:
-  - **Attack Hit** (`sfx_attack`)
-  - **Player Hurt** (`sfx_hurt`)
-  - **Pickup / Chest** (`sfx_pickup`)
-  - **Unlock Door** (`sfx_unlock`)
-  - **Victory** (`sfx_victory`)
-  - **Game Over** (`sfx_gameover`)
-- **Custom EXE Icon:** Browse for a square **`.ico`** or **`.png`** file (max `4 MB`). Allowed dimensions are **`16`, `24`, `32`, `48`, `64`, `128`, or `256` px**. If no custom icon is set (or if a file fails validation), the built-in Rogue icon is used.
+- **Project Name & Window Title:** Shown in the title bar and used for the exported `.exe` filename.
+- **Victory Message:** Custom message displayed when the player wins.
+- **Global Sound Effects:** Pick `.mp3` / `.wav` files from your Sound Library for:
+  - **Attack Hit**
+  - **Player Hurt**
+  - **Pickup / Chest**
+  - **Unlock Door**
+  - **Victory**
+  - **Game Over**
+- **EXE Icon:** Choose a square **`.ico`** or **`.png`** file (max `4 MB`) sized **`16`, `24`, `32`, `48`, `64`, `128`, or `256` px**. If none is selected, the built-in Rogue icon is used.
 
 ---
 
 ## Validating Your Project
 
-Run **File → Validate Project...** before shipping to check for:
+Run **File → Validate Project...** at any time to scan for:
+- Missing starting room, starting spawn, or intro cutscene
+- Missing win condition (no victory goal item or victory exit)
+- Broken item, dialogue, cutscene, or audio references
+- Missing `.ppfx` particle references
+- Out-of-bounds **`Specific Square (X, Y)`** particle target coordinates
 
-- **Missing project config or rooms**
-- **Missing start room, starting spawn, or intro cutscene**
-- **Missing win condition** (no victory goal item or victory exit)
-- **Broken item, dialogue, cutscene, or audio references**
-- **Missing `.ppfx` particle references** (warnings when a configured effect cannot be found in `<project>/particles/` or built-ins)
-- **Out-of-bounds `"Specific Square (X, Y)"` particle targets** (warnings when `(X, Y)` falls outside a room's width/height)
-
-Fix all **errors** before exporting, and review **warnings** to avoid silent missing audio or visual effects in gameplay.
+When triggered before an export, you can fix the reported issues or choose **Build Anyway** if you only have non-blocking warnings.
 
 ---
 
 ## Exporting a Standalone Windows Game
 
 1. Save your project (**`Ctrl + S`**).
-2. Run **File → Validate Project...** and resolve any errors.
+2. Run **File → Validate Project...** and fix any errors.
 3. Click **File → Build Windows EXE...**.
-4. Wait for the build progress dialog to finish (you can cancel at any time).
-5. Your standalone Windows game folder is generated inside `dist/<YourGameName>/` containing:
-   - `<YourGameName>.exe` (stamped with your custom EXE icon if provided)
-   - All bundled project rooms, sprites, audio, cutscenes, and `.ppfx` particles (including built-in `arcane_burst.ppfx`)
-   - No Python source code exposed
+4. Watch the build progress dialog (click **Cancel** if you need to stop).
+5. When finished, click **Open Output Folder** to jump straight to your built game under `dist/<YourGameName>/`.
 
-Zip the **entire** `dist/<YourGameName>/` folder when sharing your game so all supporting assets and runtime libraries stay beside the `.exe`.
+Zip the **entire** `dist/<YourGameName>/` folder when sharing your game so all sprites, audio, cutscenes, particles, and runtime files stay together next to the `.exe`.
 
 ---
 
 ## Troubleshooting & FAQ
 
-### My `.ppfx` file fails to import
-- Confirm the file has a `.ppfx` extension and is a valid ZIP archive.
-- Make sure `manifest.json` exists at the **root** of the ZIP (not nested inside a subfolder) and contains `"format": "ppfx"`.
-- Verify `rows`, `columns`, `frameWidth`, `frameHeight`, `frameCount`, and `frameDurationMs` are all positive integers and `frameCount <= rows * columns`.
-- Verify the referenced PNG (`sheet`, defaulting to `sheet.png`) exists at the root of the ZIP and is at least `columns × frameWidth` by `rows × frameHeight` pixels.
+### My `.ppfx` file won't import
+- Make sure the file ends in `.ppfx` and was exported cleanly from **PixelParticle**.
+- If the error says it's a built-in name, type a different **Effect Name** before clicking **Import**.
 
-### I can't import a file named `arcane_burst.ppfx`
-- Built-in effect names are protected so you cannot accidentally overwrite bundled assets. Enter a different **Effect Name** (for example `arcane_burst_custom`) inside the Import dialog.
+### A particle, sprite, or sound won't delete
+- Built-in particle effects cannot be deleted.
+- Custom particles, sprites, and sounds cannot be deleted while still assigned to something in your project. Check the status message to see where it's used, clear or replace that reference, then delete again.
 
-### A particle effect won't delete
-- `[Built-in]` effects can never be deleted.
-- `[Project]` effects are blocked while assigned to any item, weapon, NPC, object, exit, or player combat slot. The status bar names the reference — clear it first, then retry **Delete**.
+### My particle effect doesn't play during playtest
+- Open **Assets → Particle Library...** and verify the effect previews properly.
+- Run **File → Validate Project...** to check for missing particle warnings or out-of-bounds target coordinates.
+- Double-check the trigger option matches how you tested it (for example, `On Pickup` vs. `On Item Use`, `ON STEP` vs. `ON INTERACT`, or weapon attack vs. unarmed default attack).
 
-### My particle effect doesn't appear during playtest
-- Confirm it appears in **Assets → Particle Library...** and animates in the preview pane.
-- Run **File → Validate Project...** to check for missing `.ppfx` warnings or out-of-bounds `(X, Y)` target coordinates.
-- Verify the trigger matches how you tested it (for example, `On Pickup` vs. `On Item Use`, `on_step` vs. `on_interact`, or weapon attack vs. unarmed default attack).
-- If using `Specific Square (X, Y)`, make sure the magenta `FX` reticle is inside the visible camera/room bounds.
+### My custom EXE icon didn't apply
+- Make sure the image is a **square** `.ico` or `.png` sized exactly `16`, `24`, `32`, `48`, `64`, `128`, or `256` px and under `4 MB`. If it doesn't meet those rules, the exporter falls back to the default Rogue icon.
 
-### My custom EXE icon isn't applied
-- Icons must be **square** `.ico` or `.png` files sized exactly `16`, `24`, `32`, `48`, `64`, `128`, or `256` px and under `4 MB`.
-- If validation fails during export, the builder logs a warning and falls back to the default Rogue icon so the build still succeeds.
-
-### Where are my project files stored?
-Each project lives in its own folder with human-readable assets:
-- `project.json` — Game settings, player stats, global SFX, combat particles, start screen config.
-- `project_catalog.json` — Tiles, objects, items, NPCs, and cutscenes.
-- `rooms/*.json` — Room grids, spawns, placed entities, and exits.
-- `assets/` — Imported sprites (`.png`, `.psif`).
-- `sounds/` — Imported music and SFX (`.mp3`, `.wav`).
-- `particles/` — Imported custom `.ppfx` effects.
-- `cutscenes/` — Imported start screen and cutscene artwork.
+### Can I move or back up my project?
+- Yes — each project is self-contained inside its own folder. Copy the whole folder to back it up or open it on another machine using the **Project Wizard**.
 
 ---
 
-## Third-Party Credits & Licenses
+## Credits & Licenses
 
-- **In-Game Font:** **Pixelify Sans** (`rogue_engine/assets/fonts/PixelifySans-Regular.ttf` / `PixelifySans-Bold.ttf`) — licensed under the **SIL Open Font License, Version 1.1** (see [OFL.txt](rogue_engine/assets/fonts/OFL.txt) and https://github.com/eifetx/Pixelify-Sans).
+- **In-Game Font:** **Pixelify Sans** — licensed under the **SIL Open Font License, Version 1.1** (https://github.com/eifetx/Pixelify-Sans).
 - **Particle Authoring Companion:** **PixelParticle** — https://pixel-sprite-editor.itch.io/pixel-particle
