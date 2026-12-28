@@ -1,8 +1,10 @@
-# PixelEngine: Roguelike — User Guide
+# <img src="docs/images/rogue_icon.png" alt="PixelEngine icon" height="28" align="absmiddle" /> PixelEngine: Roguelike — User Guide
 
 **Create a playable 2D turn-based roguelike RPG in minutes — zero coding required, royalty-free standalone Windows `.exe` export.**
 
 PixelEngine: Roguelike gives you a visual room editor, turn-based dungeon combat, configurable enemy AI, branching dialogue, Story Mode cutscenes, audio & **PixelParticle (`.ppfx`)** effects, built-in project validation, and one-click standalone Windows packaging in a single desktop workspace.
+
+> **Don't have PixelEngine: Roguelike yet?** Download it on itch.io: https://pixel-sprite-editor.itch.io/pixelengine-roguelike
 
 ---
 
@@ -50,6 +52,10 @@ The editor window has four areas:
 - **Right Dock (Palette & Inspector):**
   - **Top (Palette):** Five tabs — **`Tiles`**, **`Objects`**, **`Items`**, **`NPCs`**, and **`Core`**. Click **`+ Create New Tile / Object / Item / NPC`** to open the creator dialog for that tab.
   - **Bottom (Inspector):** Context-sensitive, scrollable settings panel for the selected tile, entity, item, room, spawn, music marker, exit, cutscene, or player character. Drag the splitter bar between the Palette and Inspector to resize.
+
+![PixelEngine: Roguelike editor layout showing the menu bar, tool strip, room canvas, Tiles tab with F/W/solid badges, and Tile Inspector](docs/images/editor-layout.png)
+
+*Editor workspace showing the **`F`** (default floor), **`W`** (default perimeter wall), and red dot (solid tile) badges in the **Tiles** tab alongside the **Tile Inspector**.*
 
 ### Editor Shortcuts
 
@@ -223,6 +229,10 @@ PixelEngine: Roguelike supports **PixelParticle (`.ppfx`)** animated bursts for 
    - Click **Replay** (or click the preview box) to restart it.
    - The preview footer shows frame count, speed, total duration, cell size, blend mode, and source.
 
+![Particle Library modal showing built-in and project .ppfx effects with live animated preview centered on a 32x32 reference tile](docs/images/particle-library.png)
+
+*The **Particle Library** showing `[Built-in]` vs. `[Project]` tags, the live animated preview over a `32×32` reference tile, **`+ Import .ppfx`**, and the **`i`** link to PixelParticle.*
+
 ### Importing a `.ppfx` Effect
 1. Click **`+ Import .ppfx`** in the **Particle Library**.
 2. Click **Browse...** and choose your `.ppfx` file (or paste the path directly).
@@ -256,6 +266,10 @@ The editor validates the file automatically before adding it to your project. If
 - **Specific Square `(X, Y)`:** Plays on any fixed tile in the room.
   - Click **`Click Map to Pick Square`**, then click any tile on the canvas (press **`Esc`** to cancel).
   - A magenta **`FX`** reticle appears on the map whenever that entity or setting is selected, so you can see exactly where it will fire.
+
+![Editor showing an object's Particle Trigger set to Specific Square (X, Y) and the magenta FX target reticle on the room canvas](docs/images/particle-target-reticle.png)
+
+*Selecting an object with a **`Specific Square (X, Y)`** particle trigger highlights the exact destination tile on the canvas with a magenta **`FX`** reticle.*
 
 During gameplay, particles play in real time above characters and below floating damage numbers, with full transparency and automatic pivot alignment.
 
@@ -299,7 +313,25 @@ When triggered before an export, you can fix the reported issues or choose **Bui
 4. Watch the build progress dialog (click **Cancel** if you need to stop).
 5. When finished, click **Open Output Folder** to jump straight to your built game under `dist/<YourGameName>/`.
 
-Zip the **entire** `dist/<YourGameName>/` folder when sharing your game so all sprites, audio, cutscenes, particles, and runtime files stay together next to the `.exe`.
+### Packaging & Uploading Releases (itch.io & Other Publishers)
+
+1. **Test the exported build first:** Open `dist/<YourGameName>/` and double-click `<YourGameName>.exe` to confirm your start screen, music, particles, rooms, and ending all work outside the editor.
+2. **Zip the *entire* folder (never just the `.exe`):**
+   - Right-click `dist/<YourGameName>/` → **Compress to ZIP file** (or **Send to → Compressed (zipped) folder**).
+   - Give the zip a clean release name, e.g., `MyGame-Win64-v1.0.zip`.
+   - Keep **everything** inside that folder together — your `.exe` depends on the accompanying data and runtime folders beside it.
+3. **Upload to itch.io (or similar storefront):**
+   - On your project's edit page, upload `MyGame-Win64-v1.0.zip` under **Uploads**.
+   - Check the **Windows** platform box (and add a clear display name like `Windows (64-bit)`).
+   - If you mention launch instructions on your store page, remind players to **extract the whole `.zip` before running `<YourGameName>.exe`** (don't launch it from inside the zip preview window).
+4. **Update cleanly on new versions:** Rebuild, re-zip the full `dist/<YourGameName>/` folder with the new version number (e.g., `v1.1`), and upload the new zip as a replacement (or use itch.io's `butler` uploader on the `dist/<YourGameName>/` folder).
+5. **Before publishing checklist:**
+   - Custom **Project Name** / **Window Title** and **EXE Icon** set in **Settings → Game Settings...**
+   - Validated with zero errors (**File → Validate Project...**)
+   - Tested after extracting the final `.zip` into a fresh folder (not just inside `dist/`)
+   - No personal/temporary test files left inside the zip
+
+> **Note:** Unsigned Windows `.exe` files may trigger a Windows SmartScreen prompt ("More info → Run anyway") when first downloaded from the web — this is normal for indie builds without a paid code-signing certificate.
 
 ---
 
